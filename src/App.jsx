@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Technologies from "./components/Technologies";
@@ -5,7 +7,57 @@ import Experience from "./components/Experience";
 import Projects from "./components/Projects";
 import Contact from "./components/Contact";
 import Education from "./components/Education";
+import Reflections from "./components/Reflections";
 import { usePortfolioData } from "./hooks/usePortfolioData";
+
+const Home = ({ data }) => {
+  const location = useLocation();
+
+  // When arriving from another page via a nav button, scroll to that section
+  useEffect(() => {
+    const target = location.state?.scrollTo;
+    if (target) {
+      document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [location]);
+
+  return (
+    <>
+      <div id="hero">
+        <Hero
+          name={data.heroName}
+          title={data.heroTitle}
+          bio={data.heroBio}
+        />
+      </div>
+      <div id="technologies">
+        <Technologies />
+      </div>
+      <div id="experience">
+        <Experience experiences={data.experiences} />
+      </div>
+      <div id="education">
+        <Education />
+      </div>
+      <div id="projects">
+        <Projects projects={data.projects} />
+      </div>
+      <div id="contact">
+        <Contact />
+      </div>
+    </>
+  );
+};
+
+const ReflectionsPage = ({ reflections }) => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  return <Reflections reflections={reflections} />;
+};
 
 const App = () => {
   const { data, loading } = usePortfolioData();
@@ -26,28 +78,14 @@ const App = () => {
       </div>
       <div className="container mx-auto px-8">
         <Navbar />
-        <div id="hero">
-          <Hero
-            name={data.heroName}
-            title={data.heroTitle}
-            bio={data.heroBio}
+        <Routes>
+          <Route path="/" element={<Home data={data} />} />
+          <Route
+            path="/reflections"
+            element={<ReflectionsPage reflections={data.reflections} />}
           />
-        </div>
-        <div id="technologies">
-          <Technologies />
-        </div>
-        <div id="experience">
-          <Experience experiences={data.experiences} />
-        </div>
-        <div id="education">
-          <Education />
-        </div>
-        <div id="projects">
-          <Projects projects={data.projects} />
-        </div>
-        <div id="contact">
-          <Contact />
-        </div>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </div>
     </div>
   );

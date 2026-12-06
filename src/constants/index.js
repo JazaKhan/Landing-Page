@@ -2,3 +2,4 @@
 export const HERO_CONTENT = `Hi! I'm a computer science student at UBC...`;
 export const EXPERIENCES = [];
 export const PROJECTS = [];
+export const REFLECTIONS = [];
